@@ -25,6 +25,7 @@ services:
       - odoo-web-data:/var/lib/odoo
       - ./config:/etc/odoo
       - ./addons:/mnt/extra-addons
+      - ./oca_addons:/mnt/oca-addons
     environment:
       - HOST=db
       - USER=${POSTGRES_USER}

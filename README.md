@@ -16,6 +16,8 @@ A containerized Odoo 18 Community ERP environment with PostgreSQL, designed for 
 ```
 .
 ├── addons/              # Custom Odoo modules (mounted to /mnt/extra-addons)
+├── oca_addons/          # OCA modules, git-ignored (mounted to /mnt/oca-addons)
+├── scripts/             # Helper scripts (fetch_oca.sh)
 ├── config/              # Odoo configuration (mounted to /etc/odoo)
 ├── docker-compose.yml   # db + odoo services
 ├── .env                 # Local credentials (git-ignored)
@@ -89,6 +91,36 @@ docker compose exec odoo odoo -d <database> -u your_module --stop-after-init
 ```
 
 Core Odoo files inside the container are never modified — all customization is done through inheritance (`_inherit`) in custom modules. See [`AGENTS.md`](./AGENTS.md) for the full ruleset.
+
+## OCA Modules
+
+OCA addons live in `./oca_addons/` (git-ignored), so third-party code never gets
+committed to this repository. Fetch them on the `18.0` branch with:
+
+```bash
+./scripts/fetch_oca.sh
+```
+
+The script clones `web`, `account-financial-reporting`, `reporting-engine`, and
+`server-ux` into `./oca_addons/`, and skips repos that are already cloned. Each
+repo root is registered explicitly in `addons_path` in `config/odoo.conf`
+(Odoo does not scan subfolders recursively). After changing that config,
+recreate the container — a plain `docker compose restart odoo` does not apply
+new mounts:
+
+```bash
+docker compose up -d --force-recreate odoo
+```
+
+Then install modules, e.g.:
+
+```bash
+docker compose exec odoo odoo -d erp_dev -i web_responsive,account_financial_report --stop-after-init --http-port=8079
+```
+
+`account_financial_report` needs `date_range` (OCA/server-ux) and `report_xlsx`
+(OCA/reporting-engine); `report_xlsx` uses Python `xlsxwriter`, already available
+in the `odoo:18.0` image.
 
 ## AI-Assisted Development
 
