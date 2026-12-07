@@ -1,0 +1,14 @@
+{
+    'name': 'Sale Discount Approval',
+    'version': '18.0.1.0.0',
+    'category': 'Sales/Sales',
+    'summary': 'Require approval for sale order discounts above 10%',
+    'depends': ['sale'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'views/sale_order_views.xml',
+    ],
+    'installable': True,
+    'license': 'LGPL-3',
+}

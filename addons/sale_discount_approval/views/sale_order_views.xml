@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_discount_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.discount.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="requires_discount_approval" invisible="1"/>
+                <field name="is_discount_approved" invisible="1"/>
+                <button name="action_approve_discount" type="object"
+                        string="Approve Discount" class="btn-primary"
+                        groups="sale_discount_approval.group_sales_discount_approver"
+                        invisible="not requires_discount_approval or is_discount_approved or state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//group[@name='sale_header']" position="after">
+                <div class="alert alert-warning" role="alert"
+                     invisible="not requires_discount_approval or is_discount_approved">
+                    This order requires discount approval before confirmation.
+                </div>
+                <div class="alert alert-success" role="alert"
+                     invisible="not is_discount_approved">
+                    Discount approved by <field name="discount_approved_by"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
