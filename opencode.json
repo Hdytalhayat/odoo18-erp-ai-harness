@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+"plugins": [
+    "@dietrichgebert/ponytail"
+  ],
+  "model": "llamacpp/qwen4:35b-a3b",
+  "provider": {
+    "llamacpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Llama.cpp",
+      "options": {
+        "apiKey": "no-key-required",
+        "baseURL": "https://ungotten-larae-grinningly.ngrok-free.dev/v1",
+        "headers": {
+          "ngrok-skip-browser-warning": "true"
+        },
+        "timeout": 1200000
+      },
+      "models": {
+        "qwen4:35b-a3b": {
+          "name": "qwen4:35b-a3b",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}
