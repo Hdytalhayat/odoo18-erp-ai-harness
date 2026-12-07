@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate shell script syntax
+        run: bash -n scripts/fetch_oca.sh
+
+      - name: Validate Python and XML sources
+        run: |
+          python3 -m compileall ./addons
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          files = glob.glob('./addons/**/*.xml', recursive=True)
+          for path in files:
+              ET.parse(path)
+          print(f'Validated {len(files)} XML files')
+          PY
+
+      - name: Create CI env file
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_DB=postgres
+          POSTGRES_USER=odoo
+          POSTGRES_PASSWORD=odoo
+          EOF
+
+      - name: Validate compose configuration
+        run: docker compose config
+
+      - name: Fetch OCA addons
+        run: ./scripts/fetch_oca.sh
+
+      - name: Start database
+        run: docker compose up -d --wait db
+
+      - name: Install module and run unit tests
+        run: |
+          docker compose run --rm odoo \
+            odoo -d ci_test \
+              -i sale_discount_approval \
+              --test-enable \
+              --test-tags /sale_discount_approval \
+              --stop-after-init \
+              --without-demo=all
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v

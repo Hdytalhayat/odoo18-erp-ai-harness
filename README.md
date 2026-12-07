@@ -1,3 +1,5 @@
+[![CI](https://github.com/hdytalhayat/odoo18-erp-ai-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/hdytalhayat/odoo18-erp-ai-harness/actions/workflows/ci.yml)
+
 # Odoo ERP — Odoo 18 Community Edition
 
 A containerized Odoo 18 Community ERP environment with PostgreSQL, designed for custom module development in Docker and assisted by an AI coding harness.
@@ -121,6 +123,15 @@ docker compose exec odoo odoo -d erp_dev -i web_responsive,account_financial_rep
 `account_financial_report` needs `date_range` (OCA/server-ux) and `report_xlsx`
 (OCA/reporting-engine); `report_xlsx` uses Python `xlsxwriter`, already available
 in the `odoo:18.0` image.
+
+## CI Pipeline
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to `main`
+and on pull requests. It checks the shell script syntax, compiles Python, parses
+every XML file under `./addons/`, and validates `docker compose config`. It then
+fetches the OCA addons, starts PostgreSQL, installs `sale_discount_approval`
+into a clean `ci_test` database with `--without-demo=all`, and runs its unit
+tests. Volumes are always removed at the end, even if a step fails.
 
 ## AI-Assisted Development
 
