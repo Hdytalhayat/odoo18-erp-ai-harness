@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_discount_approval"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div t-if="doc.requires_discount_approval and doc.is_discount_approved"
+                 class="col">
+                <strong>Discount Approved By</strong>
+                <div t-field="doc.discount_approved_by"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -9,6 +9,7 @@
         'security/ir.model.access.csv',
         'views/sale_order_views.xml',
         'views/res_config_settings_views.xml',
+        'report/sale_order_report_templates.xml',
     ],
     'installable': True,
     'license': 'LGPL-3',

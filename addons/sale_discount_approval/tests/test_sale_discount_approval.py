@@ -83,3 +83,35 @@ class TestSaleDiscountApproval(TransactionCase):
             above_limit.action_confirm()
         self.assertIn('20', str(error.exception))
         self.assertEqual(above_limit.state, 'draft')
+
+    def test_report_shows_approval_reference(self):
+        # Avoid wkhtmltopdf fetching assets over HTTP in isolated test containers.
+        self.env['ir.config_parameter'].sudo().set_param('web.base.url', '')
+        approved_order = self._create_order(20.0)
+        approved_order.with_user(self.approver).action_approve_discount()
+        self.env.flush_all()
+
+        report = self.env['ir.actions.report'].with_context(
+            force_report_rendering=True
+        )
+        pdf = report._render_qweb_pdf(
+            'sale.action_report_saleorder', [approved_order.id]
+        )[0]
+        self.assertTrue(pdf.startswith(b'%PDF'))
+
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'sale.action_report_saleorder', [approved_order.id]
+        )[0]
+        if isinstance(html, bytes):
+            html = html.decode()
+        self.assertIn('Discount Approved By', html)
+        self.assertIn(self.approver.name, html)
+
+        plain_order = self._create_order(5.0)
+        plain_html = self.env['ir.actions.report']._render_qweb_html(
+            'sale.action_report_saleorder', [plain_order.id]
+        )[0]
+        if isinstance(plain_html, bytes):
+            plain_html = plain_html.decode()
+        self.assertNotIn('Discount Approved By', plain_html)
+        self.assertNotIn(self.approver.name, plain_html)
