@@ -1,5 +1,4 @@
-[![CI](https://github.com/hdytalhayat/odoo18-erp-ai-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/hdytalhayat/odoo18-erp-ai-harness/actions/workflows/ci.yml)
-
+[![CI](https://github.com/Hdytalhayat/odoo18-erp-ai-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Hdytalhayat/odoo18-erp-ai-harness/actions/workflows/ci.yml)
 # Odoo ERP — Odoo 18 Community Edition
 
 A containerized Odoo 18 Community ERP environment with PostgreSQL, designed for custom module development in Docker and assisted by an AI coding harness.
