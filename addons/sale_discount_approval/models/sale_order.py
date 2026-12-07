@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+DEFAULT_LIMIT = 10.0
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -11,12 +13,24 @@ class SaleOrder(models.Model):
         compute='_compute_requires_discount_approval',
     )
 
+    @api.model
+    def _get_discount_approval_limit(self):
+        param = self.env['ir.config_parameter'].sudo().get_param(
+            'sale_discount_approval.limit'
+        )
+        try:
+            return float(param) if param else DEFAULT_LIMIT
+        except (TypeError, ValueError):
+            return DEFAULT_LIMIT
+
+    def _has_excess_discount(self):
+        limit = self._get_discount_approval_limit()
+        return any(line.discount > limit for line in self.order_line)
+
     @api.depends('order_line.discount')
     def _compute_requires_discount_approval(self):
         for order in self:
-            order.requires_discount_approval = any(
-                line.discount > 10.0 for line in order.order_line
-            )
+            order.requires_discount_approval = order._has_excess_discount()
 
     def action_approve_discount(self):
         if not self.env.user.has_group(
@@ -33,9 +47,10 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         for order in self:
-            if order.requires_discount_approval and not order.is_discount_approved:
+            if order._has_excess_discount() and not order.is_discount_approved:
                 raise UserError(_(
-                    'This order has a discount greater than 10% and must be '
-                    'approved by a Sales Discount Approver before confirmation.'
+                    'This order has a discount greater than %s%% and must be '
+                    'approved by a Sales Discount Approver before confirmation.',
+                    order._get_discount_approval_limit(),
                 ))
         return super().action_confirm()

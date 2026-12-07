@@ -17,11 +17,10 @@ class TestSaleDiscountApproval(TransactionCase):
             'sale_discount_approval.group_sales_discount_approver'
         )
         salesman_group = cls.env.ref('sales_team.group_sale_salesman')
-        all_leads_group = cls.env.ref('sales_team.group_sale_salesman_all_leads')
         cls.approver = cls.env['res.users'].create({
             'name': 'Discount Approver',
             'login': 'discount_approver_test',
-            'groups_id': [(6, 0, [all_leads_group.id, approver_group.id])],
+            'groups_id': [(6, 0, [approver_group.id])],
         })
         cls.regular_user = cls.env['res.users'].create({
             'name': 'Regular Sales User',
@@ -67,3 +66,20 @@ class TestSaleDiscountApproval(TransactionCase):
 
         order.with_user(self.approver).action_confirm()
         self.assertEqual(order.state, 'sale')
+
+    def test_custom_limit_changes_approval_threshold(self):
+        self.env['ir.config_parameter'].sudo().set_param(
+            'sale_discount_approval.limit', '20.0'
+        )
+
+        below_limit = self._create_order(15.0)
+        self.assertFalse(below_limit.requires_discount_approval)
+        below_limit.action_confirm()
+        self.assertEqual(below_limit.state, 'sale')
+
+        above_limit = self._create_order(25.0)
+        self.assertTrue(above_limit.requires_discount_approval)
+        with self.assertRaises(UserError) as error:
+            above_limit.action_confirm()
+        self.assertIn('20', str(error.exception))
+        self.assertEqual(above_limit.state, 'draft')
